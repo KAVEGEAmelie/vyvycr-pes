@@ -1,26 +1,67 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --font-sans: "Inter", system-ui, sans-serif;
+    --font-serif: "Playfair Display", Georgia, serif;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-cream-100 text-chocolate;
+    font-family: var(--font-sans);
+  }
+
+  ::selection {
+    @apply bg-caramel/30 text-chocolate;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .btn-primary {
+    @apply bg-chocolate text-white rounded-lg px-4 py-3 font-medium
+           hover:bg-chocolate-light transition-colors active:scale-[0.98];
+  }
+
+  .btn-coral {
+    @apply bg-coral text-white rounded-lg px-4 py-3 font-medium
+           hover:bg-coral-light transition-colors active:scale-[0.98];
+  }
+
+  .btn-secondary {
+    @apply bg-white text-chocolate rounded-lg px-4 py-3 font-medium
+           border border-caramel hover:bg-cream-200 transition-colors;
+  }
+
+  .card {
+    @apply bg-white rounded-xl shadow-card;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium
+           transition-colors cursor-pointer select-none;
+  }
+
+  .chip-default {
+    @apply bg-white text-chocolate border border-cream-300 hover:border-caramel;
+  }
+
+  .chip-active {
+    @apply bg-caramel text-white border border-caramel;
+  }
+}
+
+@layer utilities {
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .safe-top {
+    padding-top: env(safe-area-inset-top);
+  }
 }

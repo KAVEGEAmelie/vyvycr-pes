@@ -1,0 +1,259 @@
+// =====================================================================
+//  La P'tite Crêperie — Schéma Prisma
+//  PostgreSQL avec JSONB pour traductions FR/EN, UUIDs natifs, enums.
+// =====================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// =====================================================================
+//  ENUMS
+// =====================================================================
+
+enum OrderStatus {
+  RECUE
+  EN_PREPARATION
+  PRETE
+  EN_LIVRAISON
+  LIVREE
+  ANNULEE
+}
+
+enum PaymentMode {
+  ESPECES_LIVRAISON
+  MOBILE_MONEY
+  AUTRE
+}
+
+enum OrderChannel {
+  WEB
+  WHATSAPP
+}
+
+enum ToppingType {
+  SUCRE
+  SALE
+  LES_DEUX
+}
+
+enum PromoType {
+  POURCENTAGE
+  FIXE
+}
+
+enum AdminRole {
+  OWNER
+  STAFF
+}
+
+enum Locale {
+  FR
+  EN
+}
+
+// =====================================================================
+//  CLIENTS (compte optionnel)
+// =====================================================================
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  nom          String
+  telephone    String   @unique
+  email        String?  @unique
+  adresse      String?
+  passwordHash String?  @map("password_hash")
+  localePref   Locale   @default(FR) @map("locale_pref")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  orders Order[]
+
+  @@map("users")
+}
+
+// =====================================================================
+//  CATALOGUE
+// =====================================================================
+
+model Category {
+  id      String @id @default(uuid()) @db.Uuid
+  nomI18n Json   @map("nom_i18n") // { fr: "Crêpes sucrées", en: "Sweet pancakes" }
+  slug    String @unique
+  ordre   Int    @default(0)
+
+  products Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id              String   @id @default(uuid()) @db.Uuid
+  categoryId      String   @map("category_id") @db.Uuid
+  nomI18n         Json     @map("nom_i18n")
+  descriptionI18n Json?    @map("description_i18n")
+  prixBase        Decimal  @map("prix_base") @db.Decimal(10, 2)
+  imageUrl        String?  @map("image_url")
+  disponible      Boolean  @default(true)
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  category   Category         @relation(fields: [categoryId], references: [id])
+  toppings   ProductTopping[]
+  orderItems OrderItem[]
+
+  @@index([categoryId])
+  @@index([disponible])
+  @@map("products")
+}
+
+model Topping {
+  id             String      @id @default(uuid()) @db.Uuid
+  nomI18n        Json        @map("nom_i18n")
+  prixSupplement Decimal     @map("prix_supplement") @db.Decimal(10, 2)
+  type           ToppingType @default(LES_DEUX)
+  disponible     Boolean     @default(true)
+
+  products     ProductTopping[]
+  itemToppings ItemTopping[]
+
+  @@map("toppings")
+}
+
+// Table de jonction : quelles garnitures sont COMPATIBLES avec quel produit
+model ProductTopping {
+  productId String  @map("product_id") @db.Uuid
+  toppingId String  @map("topping_id") @db.Uuid
+  inclus    Boolean @default(false) // true = inclus dans le prix de base
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  topping Topping @relation(fields: [toppingId], references: [id], onDelete: Cascade)
+
+  @@id([productId, toppingId])
+  @@map("product_toppings")
+}
+
+// =====================================================================
+//  LIVRAISON
+// =====================================================================
+
+model DeliveryZone {
+  id            String  @id @default(uuid()) @db.Uuid
+  nomI18n       Json    @map("nom_i18n") // { fr: "Bè", en: "Be" }
+  prixLivraison Decimal @map("prix_livraison") @db.Decimal(10, 2)
+  actif         Boolean @default(true)
+
+  orders Order[]
+
+  @@map("delivery_zones")
+}
+
+// =====================================================================
+//  COMMANDES
+// =====================================================================
+
+model Order {
+  id               String       @id @default(uuid()) @db.Uuid
+  numero           String       @unique // ex: CMD-2026-0042
+  userId           String?      @map("user_id") @db.Uuid
+  nomClient        String       @map("nom_client")
+  telephoneClient  String       @map("telephone_client")
+  adresseLivraison String       @map("adresse_livraison")
+  deliveryZoneId   String       @map("delivery_zone_id") @db.Uuid
+  fraisLivraison   Decimal      @map("frais_livraison") @db.Decimal(10, 2)
+  sousTotal        Decimal      @map("sous_total") @db.Decimal(10, 2)
+  total            Decimal      @db.Decimal(10, 2)
+  statut           OrderStatus  @default(RECUE)
+  estPayee         Boolean      @default(false) @map("est_payee")
+  modePaiement     PaymentMode  @default(ESPECES_LIVRAISON) @map("mode_paiement")
+  canal            OrderChannel
+  locale           Locale       @default(FR) // langue du client lors de la commande
+  tempsEstimeMin   Int?         @map("temps_estime_min")
+  commentaire      String?
+  clientRequestId  String?      @unique @map("client_request_id") // idempotence PWA offline
+  promoCodeId      String?      @map("promo_code_id") @db.Uuid
+  createdAt        DateTime     @default(now()) @map("created_at")
+  updatedAt        DateTime     @updatedAt @map("updated_at")
+
+  user         User?        @relation(fields: [userId], references: [id])
+  deliveryZone DeliveryZone @relation(fields: [deliveryZoneId], references: [id])
+  promoCode    PromoCode?   @relation(fields: [promoCodeId], references: [id])
+  items        OrderItem[]
+
+  @@index([statut])
+  @@index([telephoneClient])
+  @@index([createdAt])
+  @@index([userId])
+  @@map("orders")
+}
+
+model OrderItem {
+  id           String  @id @default(uuid()) @db.Uuid
+  orderId      String  @map("order_id") @db.Uuid
+  productId    String  @map("product_id") @db.Uuid
+  nomSnapshot  String  @map("nom_snapshot") // figé dans la langue du client
+  prixSnapshot Decimal @map("prix_snapshot") @db.Decimal(10, 2)
+  quantite     Int
+  commentaire  String? // ex: "bien chaud SVP"
+
+  order    Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product  Product       @relation(fields: [productId], references: [id])
+  toppings ItemTopping[]
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+// Table de jonction : garnitures RÉELLEMENT choisies pour ce produit-là
+model ItemTopping {
+  orderItemId  String  @map("order_item_id") @db.Uuid
+  toppingId    String  @map("topping_id") @db.Uuid
+  prixSnapshot Decimal @map("prix_snapshot") @db.Decimal(10, 2)
+
+  orderItem OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  topping   Topping   @relation(fields: [toppingId], references: [id])
+
+  @@id([orderItemId, toppingId])
+  @@map("item_toppings")
+}
+
+// =====================================================================
+//  PROMOTIONS (prêt à activer plus tard)
+// =====================================================================
+
+model PromoCode {
+  id                String    @id @default(uuid()) @db.Uuid
+  code              String    @unique
+  typeReduction     PromoType @map("type_reduction")
+  valeur            Decimal   @db.Decimal(10, 2)
+  minCommande       Decimal?  @map("min_commande") @db.Decimal(10, 2)
+  dateDebut         DateTime  @map("date_debut") @db.Date
+  dateFin           DateTime  @map("date_fin") @db.Date
+  limiteUtilisation Int?      @map("limite_utilisation")
+  nbUtilisations    Int       @default(0) @map("nb_utilisations")
+  actif             Boolean   @default(true)
+
+  orders Order[]
+
+  @@map("promo_codes")
+}
+
+// =====================================================================
+//  ADMINISTRATION (ton amie et son équipe)
+// =====================================================================
+
+model Admin {
+  id           String    @id @default(uuid()) @db.Uuid
+  nom          String
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  role         AdminRole @default(STAFF)
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  @@map("admins")
+}

@@ -1,0 +1,71 @@
+{
+  "common": {
+    "appName": "La P'tite Crêperie",
+    "loading": "Chargement...",
+    "error": "Une erreur est survenue",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "edit": "Modifier"
+  },
+  "nav": {
+    "home": "Accueil",
+    "menu": "Menu",
+    "cart": "Panier",
+    "account": "Compte"
+  },
+  "home": {
+    "greeting": "Bonjour",
+    "subtitle": "Choisis ton plaisir",
+    "searchPlaceholder": "Rechercher...",
+    "dailyPick": "Sélection du jour",
+    "categoryAll": "Tout",
+    "categoryCrepes": "Crêpes",
+    "categoryGaufres": "Gaufres"
+  },
+  "product": {
+    "addToCart": "Ajouter au panier",
+    "quantity": "Quantité",
+    "toppings": "Garnitures",
+    "supplement": "supplément",
+    "description": "Description"
+  },
+  "cart": {
+    "title": "Mon panier",
+    "empty": "Votre panier est vide",
+    "deliveryZone": "Zone de livraison",
+    "subtotal": "Sous-total",
+    "delivery": "Livraison",
+    "total": "Total",
+    "orderOnline": "Commander en ligne",
+    "orderWhatsApp": "Via WhatsApp",
+    "payOnDelivery": "Paiement à la livraison"
+  },
+  "checkout": {
+    "name": "Nom",
+    "phone": "Téléphone",
+    "address": "Adresse complète",
+    "addressHint": "Quartier, rue, repère (ex: près de la pharmacie...)",
+    "comment": "Commentaire pour le préparateur",
+    "submit": "Valider la commande"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "orders": "Commandes",
+    "menuMgmt": "Menu",
+    "clients": "Clients",
+    "stats": "Statistiques",
+    "delivery": "Livraison",
+    "todayOrders": "Commandes",
+    "todayRevenue": "CA du jour",
+    "pending": "En attente",
+    "topProduct": "Top produit",
+    "statusReceived": "Reçue",
+    "statusPreparing": "En préparation",
+    "statusReady": "Prête",
+    "statusDelivering": "En livraison",
+    "statusDelivered": "Livrée",
+    "paid": "Payée",
+    "unpaid": "Non payée"
+  }
+}

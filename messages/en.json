@@ -1,0 +1,71 @@
+{
+  "common": {
+    "appName": "La P'tite Crêperie",
+    "loading": "Loading...",
+    "error": "Something went wrong",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit"
+  },
+  "nav": {
+    "home": "Home",
+    "menu": "Menu",
+    "cart": "Cart",
+    "account": "Account"
+  },
+  "home": {
+    "greeting": "Hello",
+    "subtitle": "Pick your treat",
+    "searchPlaceholder": "Search...",
+    "dailyPick": "Today's pick",
+    "categoryAll": "All",
+    "categoryCrepes": "Pancakes",
+    "categoryGaufres": "Waffles"
+  },
+  "product": {
+    "addToCart": "Add to cart",
+    "quantity": "Quantity",
+    "toppings": "Toppings",
+    "supplement": "extra",
+    "description": "Description"
+  },
+  "cart": {
+    "title": "My cart",
+    "empty": "Your cart is empty",
+    "deliveryZone": "Delivery zone",
+    "subtotal": "Subtotal",
+    "delivery": "Delivery",
+    "total": "Total",
+    "orderOnline": "Order online",
+    "orderWhatsApp": "Order via WhatsApp",
+    "payOnDelivery": "Pay on delivery"
+  },
+  "checkout": {
+    "name": "Name",
+    "phone": "Phone",
+    "address": "Full address",
+    "addressHint": "Neighborhood, street, landmark (e.g. near the pharmacy...)",
+    "comment": "Note for the chef",
+    "submit": "Place order"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "orders": "Orders",
+    "menuMgmt": "Menu",
+    "clients": "Customers",
+    "stats": "Stats",
+    "delivery": "Delivery",
+    "todayOrders": "Orders today",
+    "todayRevenue": "Revenue today",
+    "pending": "Pending",
+    "topProduct": "Top product",
+    "statusReceived": "Received",
+    "statusPreparing": "Preparing",
+    "statusReady": "Ready",
+    "statusDelivering": "Out for delivery",
+    "statusDelivered": "Delivered",
+    "paid": "Paid",
+    "unpaid": "Unpaid"
+  }
+}

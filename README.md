@@ -1,36 +1,158 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# La P'tite Crêperie — Application web & dashboard
 
-## Getting Started
+Application e-commerce pour crêperie/gauferie au Togo. Commande en ligne et via WhatsApp, dashboard de gestion pour la propriétaire.
 
-First, run the development server:
+## Stack
+
+- **Next.js 15** (App Router) — full-stack, déployable Vercel
+- **PostgreSQL** via Neon — serverless, gratuit jusqu'à 0.5 GB
+- **Prisma 6** — ORM type-safe
+- **next-intl** — i18n FR/EN avec JSONB côté BDD
+- **next-pwa** — installable sur mobile, menu en cache offline
+- **NextAuth v5** — authentification dashboard + clients optionnels
+- **Tailwind CSS + shadcn/ui** — design system
+- **Recharts** — graphes pour les stats
+
+## Arborescence prévue
+
+```
+creperie-app/
+├── prisma/
+│   ├── schema.prisma          ✅ Schéma BDD complet
+│   └── seed.ts                 # Script de données initiales (à créer)
+├── messages/
+│   ├── fr.json                 ✅ Traductions UI françaises
+│   └── en.json                 ✅ Traductions UI anglaises
+├── i18n/
+│   └── request.ts              ✅ Config next-intl
+├── lib/
+│   ├── prisma.ts               ✅ Client Prisma singleton + helper i18n
+│   ├── auth.ts                 # Config NextAuth (à créer)
+│   ├── utils.ts                # cn(), formatPrice(), etc.
+│   └── whatsapp.ts             # Génère les liens wa.me formatés
+├── app/
+│   ├── layout.tsx              # Layout racine avec NextIntlClientProvider
+│   ├── page.tsx                # Home (menu)
+│   ├── product/[id]/page.tsx   # Fiche produit
+│   ├── cart/page.tsx           # Panier
+│   ├── checkout/page.tsx       # Validation
+│   ├── order/[numero]/page.tsx # Suivi commande
+│   ├── api/
+│   │   ├── orders/route.ts     # POST nouvelle commande (idempotence)
+│   │   ├── products/route.ts   # GET menu public
+│   │   └── webhooks/...        # Future intégration paiement
+│   └── (dashboard)/
+│       ├── layout.tsx          # Layout admin protégé
+│       ├── dashboard/page.tsx  # Vue d'ensemble + kanban
+│       ├── orders/[id]/page.tsx
+│       ├── menu/page.tsx
+│       ├── clients/page.tsx
+│       └── stats/page.tsx
+├── components/
+│   ├── ui/                     # Composants shadcn (button, card, dialog...)
+│   ├── client/                 # Composants côté client (menu, panier)
+│   └── dashboard/              # Composants côté admin (kanban, table)
+├── public/
+│   ├── manifest.json           # PWA manifest
+│   ├── icons/                  # Icônes PWA (192, 512, etc.)
+│   └── products/               # Photos produits (ou via Cloudinary)
+├── next.config.ts              ✅ Avec PWA + next-intl
+├── package.json                ✅
+├── .env.example                ✅
+└── README.md                   ✅
+```
+
+Les fichiers ✅ sont créés. Le reste se construit au fur et à mesure.
+
+## Mise en route
+
+### 1. Cloner et installer
+
+```bash
+npx create-next-app@latest creperie-app --typescript --tailwind --app --no-src-dir
+# Copie ensuite les fichiers de ce projet par-dessus
+
+cd creperie-app
+npm install
+```
+
+### 2. Configurer la base Neon
+
+1. Créer un compte sur [neon.tech](https://neon.tech) (gratuit)
+2. Créer un projet, copier l'URL de connexion
+3. Copier `.env.example` vers `.env.local` et coller l'URL dans `DATABASE_URL`
+
+### 3. Générer la base
+
+```bash
+npm run db:push        # Crée les tables sans migration formelle
+# OU
+npm run db:migrate     # Crée une migration versionnée (recommandé en prod)
+```
+
+### 4. Initialiser shadcn/ui
+
+```bash
+npx shadcn@latest init
+npx shadcn@latest add button card dialog input label select sonner table tabs toast
+```
+
+### 5. Lancer
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 6. Déployer sur Vercel
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npx vercel
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Configurer les variables d'env dans le dashboard Vercel (mêmes que `.env.local`).
 
-## Learn More
+## Points d'attention
 
-To learn more about Next.js, take a look at the following resources:
+### Bilingue (FR/EN)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Les noms et descriptions des produits, catégories, garnitures et zones de livraison sont stockés en **JSONB** :
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```ts
+// En BDD :
+{ fr: "Crêpe Choco-Banane", en: "Choco-Banana Pancake" }
 
-## Deploy on Vercel
+// En code :
+import { pickI18n } from "@/lib/prisma";
+const nom = pickI18n(product.nomI18n, locale);
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+L'UI (boutons, labels, messages) est traduite via `next-intl` et les fichiers `messages/*.json`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Snapshots dans les commandes
+
+Quand une commande est créée, on **fige** le nom et le prix du produit dans `OrderItem.nomSnapshot` et `OrderItem.prixSnapshot`. Comme ça, modifier le menu après coup ne déforme pas l'historique.
+
+### Idempotence PWA
+
+Le champ `Order.clientRequestId` reçoit un UUID généré côté client. Quand la PWA renvoie une commande depuis le cache offline, on détecte les doublons par cet ID. Indispensable quand le réseau est instable.
+
+### Statut vs paiement
+
+Deux dimensions **indépendantes** :
+- `statut` (RECUE → EN_PREPARATION → PRETE → EN_LIVRAISON → LIVREE)
+- `estPayee` (true/false)
+
+Une commande peut être livrée et impayée (paiement à la livraison qui traîne).
+
+## Roadmap
+
+- [x] Schéma BDD complet
+- [x] Setup Next.js + Prisma + next-intl + PWA
+- [ ] Composants UI clients (home, fiche produit, panier, checkout)
+- [ ] API routes (`/api/orders`, `/api/products`)
+- [ ] Auth dashboard avec NextAuth
+- [ ] Dashboard owner : kanban, gestion menu, stats
+- [ ] Lien WhatsApp avec panier pré-formaté
+- [ ] PWA installable + cache offline du menu
+- [ ] Intégration paiement (FedaPay / T-Money) — V2
+- [ ] Commande offline avec Background Sync — V2
